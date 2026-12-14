@@ -1,0 +1,19 @@
+# entry point - include this file from ~/.gitconfig
+[include]
+	path = aliases.gitconfig
+
+[core]
+	editor = vi
+	pager = less -FRX
+
+[init]
+	defaultBranch = main
+
+[pull]
+	rebase = true
+
+[push]
+	default = simple
+
+[color]
+	ui = auto
