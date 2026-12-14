@@ -1,0 +1,42 @@
+# git alias pack - short commands for everyday work
+[alias]
+	# status and log
+	st = status -sb
+	lg = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) %C(dim white)%an%C(reset) %C(green)%ad%C(reset) %C(auto)%d%C(reset) %s' --date=short
+	last = log -1 HEAD --stat
+	branches = branch --sort=-committerdate --format='%(committerdate:short) %(refname:short)'
+
+	# staging
+	unstage = restore --staged
+	stage = add --patch
+	stash-all = stash push --include-untracked
+
+	# committing
+	wip = commit -am wip
+	amend = commit --amend --no-edit
+	fixup = commit --fixup
+	undo = reset --soft HEAD~1
+
+	# diffs
+	ds = diff --stat
+	dw = diff --word-diff
+	dc = diff --cached
+
+	# remotes and sync
+	up = pull --rebase --autostash
+	pushf = push --force-with-lease
+	fetchall = fetch --all --prune
+
+	# branch cleanup
+	cleanup = !git branch --merged | grep -v '\*' | grep -v main | grep -v master | xargs -r git branch -d
+	sync = !git fetch --all --prune && git rebase @{u}
+
+	# reading history
+	who = blame -w -M
+	show-files = log --name-only --pretty=format: -1
+	recent = for-each-ref --sort=-committerdate --count=10 --format='%(refname:short)' refs/heads/
+
+	# small helpers
+	root = rev-parse --show-toplevel
+	ignored = status --ignored --short
+	aliases = config --get-regexp '^alias\.'
