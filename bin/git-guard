@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# git-guard: refuse force pushes to protected branches.
+set -eu
+
+PROTECTED="${GIT_GUARD_PROTECTED:-main master release}"
+ALLOW_FORCE="${GIT_GUARD_ALLOW_FORCE:-0}"
+
+usage() {
+	cat <<'USAGE'
+usage: git-guard [--branch NAME] [--force] [--list]
+
+  --branch NAME   branch being pushed (default: current branch)
+  --force         treat the push as a force push
+  --list          print the protected branch list
+  -h, --help      show this text
+USAGE
+}
+
+die_usage() {
+	printf 'git-guard: %s\n' "$1" >&2
+	usage >&2
+	exit 2
+}
+
+current_branch() {
+	git rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'HEAD\n'
+}
+
+is_protected() {
+	wanted="$1"
+	for name in $PROTECTED; do
+		if [ "$wanted" = "$name" ]; then
+			return 0
+		fi
+	done
+	return 1
+}
+
+list_protected() {
+	for name in $PROTECTED; do
+		printf '%s\n' "$name"
+	done
+}
+
+check_push() {
+	branch="$1"
+	force="$2"
+	if ! is_protected "$branch"; then
+		printf 'git-guard: %s is not protected, push allowed\n' "$branch"
+		return 0
+	fi
+	if [ "$force" != "1" ]; then
+		printf 'git-guard: fast-forward push to %s allowed\n' "$branch"
+		return 0
+	fi
+	if [ "$ALLOW_FORCE" = "1" ]; then
+		printf 'git-guard: override set, force push to %s allowed\n' "$branch"
+		return 0
+	fi
+	printf 'git-guard: blocked force push to %s\n' "$branch" >&2
+	printf 'git-guard: set GIT_GUARD_ALLOW_FORCE=1 to override\n' >&2
+	return 1
+}
+
+branch=""
+force=0
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--branch)
+			[ "$#" -ge 2 ] || die_usage "--branch needs a value"
+			branch="$2"
+			shift 2
+			;;
+		--force)
+			force=1
+			shift
+			;;
+		--list)
+			list_protected
+			exit 0
+			;;
+		-h|--help)
+			usage
+			exit 0
+			;;
+		*)
+			die_usage "unknown option: $1"
+			;;
+	esac
+done
+
+if [ -z "$branch" ]; then
+	branch="$(current_branch)"
+fi
+
+check_push "$branch" "$force"
