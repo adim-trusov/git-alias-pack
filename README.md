@@ -62,7 +62,8 @@ $ echo $?
 1
 ```
 
-wire it into a pre-push hook when you want it on every push:
+wire it into a pre-push hook when you want it on every push. the hook gets the
+remote name and url on stdin, which the guard ignores:
 
 ```sh
 printf '#!/usr/bin/env bash\nexec ~/.gitconfig.d/bin/git-guard --force\n' > .git/hooks/pre-push
@@ -74,5 +75,7 @@ chmod +x .git/hooks/pre-push
 ```sh
 bash tests/test_guard.sh
 ```
+
+cases cover the protected list, the override switch and the usage errors.
 
 MIT licensed, see LICENSE.
